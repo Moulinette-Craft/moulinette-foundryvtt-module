@@ -84,7 +84,8 @@ export interface MouCollectionAction {
   name: string,
   icon: string,
   small?: boolean,
-  drag?: boolean
+  drag?: boolean,
+  browsePack?: boolean   // handled by the browser itself: filter by the asset's creator and pack
 }
 
 export interface MouCollectionActionHint {

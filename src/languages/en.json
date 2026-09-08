@@ -1,11 +1,13 @@
 {
   "MOU.action_audio_play": "Import & Play",
+  "MOU.action_browse_pack": "Browse this pack",
   "MOU.action_clipboard": "Copy to clipboard",
   "MOU.action_create_article": "Create Journal Entry",
   "MOU.action_download": "Download",
   "MOU.action_drag": "Drag & drop",
   "MOU.action_fontawesome": "FontAwesome",
   "MOU.action_force_import": "Force Import {type}",
+  "MOU.action_hint_browse_pack": "Filters the browser by this asset's creator and pack so you can see everything else it contains.",
   "MOU.action_hint_clipboard": "Copies the path of this asset to the clipboard.",
   "MOU.action_hint_clipboard_icon": "Copies the icon class(es) of this icon to the clipboard.",
   "MOU.action_hint_create_article_asset": "Creates a Journal Entry from the asset.",

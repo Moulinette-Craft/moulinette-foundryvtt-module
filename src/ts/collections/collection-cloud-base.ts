@@ -30,6 +30,7 @@ export enum CloudAssetAction {
   MEMBERSHIP,               // creator support page,
   PREVIEW,                  // preview audio,
   SCENEPACKER,              // visit scene packer page
+  BROWSE_PACK,              // filter the browser by this asset's creator and pack
 }
 
 export class MouCollectionCloudAsset implements MouCollectionAsset {
@@ -300,8 +301,14 @@ export default class MouCollectionCloudBase {
     } else {
       actions.push({ id: CloudAssetAction.SCENEPACKER, small: true, name: (game as Game).i18n!.localize("MOU.action_scenepacker_page"), icon: "mou-icon mou-scenepacker" })
     }
-    actions.push({ id: CloudAssetAction.MEMBERSHIP, small: true, name: (game as Game).i18n!.localize("MOU.action_support"), icon: "fa-solid fa-hands-praying" })
-    
+    // the user already has access to this asset: offer to browse the rest of its pack
+    // instead of the "support creator" link (only shown on previews above)
+    if(cAsset.pack_id) {
+      actions.push({ id: CloudAssetAction.BROWSE_PACK, small: true, browsePack: true, name: (game as Game).i18n!.localize("MOU.action_browse_pack"), icon: "fa-solid fa-boxes-stacked" })
+    } else {
+      actions.push({ id: CloudAssetAction.MEMBERSHIP, small: true, name: (game as Game).i18n!.localize("MOU.action_support"), icon: "fa-solid fa-hands-praying" })
+    }
+
     return actions
   }
 
@@ -340,11 +347,14 @@ export default class MouCollectionCloudBase {
           default: return { name: action.name, description: (game as Game).i18n!.localize("MOU.action_hint_download_create_article_asset") }
         }
       case CloudAssetAction.MEMBERSHIP:
-        if((asset as MouCollectionCloudAsset).cloud_type == CloudAssetType.PREVIEW) { 
+        if((asset as MouCollectionCloudAsset).cloud_type == CloudAssetType.PREVIEW) {
           return { name: action.name, description: (game as Game).i18n!.localize("MOU.action_hint_subscribe_creator") }
         } else {
           return { name: action.name, description: (game as Game).i18n!.localize("MOU.action_hint_visit_creator") }
         }
+
+      case CloudAssetAction.BROWSE_PACK:
+        return { name: action.name, description: (game as Game).i18n!.localize("MOU.action_hint_browse_pack") }
 
       case CloudAssetAction.PREVIEW:
         switch(asset.type) {

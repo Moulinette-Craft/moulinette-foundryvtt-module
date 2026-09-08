@@ -244,11 +244,24 @@ export default class MouBrowser extends MouApplication {
             }
           }
         }
-        // filter by packId (or multiple pack ids)
+        // filter by packId. this.filters.pack may hold a single pack ref (e.g. set from an
+        // asset's pack_id) while the dropdown packs merge same-named packs into a
+        // ";"-separated list of refs (4K/HD variants), so compare ref membership rather
+        // than a substring match, which gave false positives/negatives.
         else {
+          const targetRefs = this.filters.pack.split(";")
           for(const pack of packs) {
-            if(this.filters.pack.indexOf(pack.id) >= 0) {
+            const packRefs = ("" + pack.id).split(";")
+            if(packRefs.some((ref: string) => targetRefs.includes(ref))) {
               (pack as AnyDict).selected = true
+              // normalise to the (possibly merged) pack id so the dropdown and the
+              // results use the full set of refs for that pack
+              if(this.filters.pack !== pack.id) {
+                this.filters.pack = pack.id
+                await this._storeSettings()
+                results = await this.collection.searchAssets(this.filters, 0)
+                this.currentAssets = results.assets
+              }
               break;
             }
           }
@@ -927,7 +940,21 @@ export default class MouBrowser extends MouApplication {
       const assetId = target.closest(".asset").data("id")
       const selAsset = this.currentAssets.find((a) => a.id == assetId)
       if(selAsset) {
-        this.collection?.executeAction(actionId, selAsset)  
+        // "browse pack" actions are handled by the browser itself: apply the asset's
+        // creator/pack as filters so the user sees the rest of that pack's content
+        const action = this.collection?.getActions(selAsset).find(a => a.id == actionId)
+        if(action?.browsePack) {
+          if(selAsset.creator) {
+            this.filters.creator = selAsset.creator
+          }
+          this.filters.pack = selAsset.pack_id ? "" + selAsset.pack_id : ""
+          this.filters.folder = ""
+          // drop the search terms so the whole pack is shown, not just what matched the search
+          this.filters.searchTerms = ""
+          this.render()
+          return
+        }
+        this.collection?.executeAction(actionId, selAsset)
       }
     }
   }
