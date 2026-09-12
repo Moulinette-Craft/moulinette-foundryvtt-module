@@ -23,6 +23,7 @@ export default class MouBrowser extends MouApplication {
 
   private html?: JQuery<HTMLElement>;
   private ignoreScroll: boolean = false;
+  private contentResizeObserver?: ResizeObserver;
   private page: number = 0; // -1 means = ignore. Otherwise, increments the page and loads more data
   private collections?: MouCollection[];
   private collection?: MouCollection;
@@ -343,7 +344,7 @@ export default class MouBrowser extends MouApplication {
       default:
     }
 
-    this.loadMoreAssets()
+    this._fillVisibleContent()
   }
 
   /**
@@ -379,6 +380,21 @@ export default class MouBrowser extends MouApplication {
       .on("mousedown.mouBrowser", this._onDeselectFilters.bind(this));
     html.find(".content")
       .on('scroll.mouBrowser', this._onScroll.bind(this))
+
+    // #46: infinite scroll only loads more assets when the user actually
+    // scrolls, but the browser fires no `scroll` event at all when `.content`
+    // doesn't overflow its box (window/container large enough to show every
+    // loaded asset without a scrollbar) - there's then no way to reach
+    // additional pages. A ResizeObserver catches both the initial render and
+    // a later window resize (the app window is user-resizable), and
+    // `_fillVisibleContent()` tops up pages until either a scrollbar appears
+    // or there's nothing left to load.
+    this.contentResizeObserver?.disconnect()
+    const contentEl = html.find(".content").get(0)
+    if(contentEl) {
+      this.contentResizeObserver = new ResizeObserver(() => { this._fillVisibleContent() })
+      this.contentResizeObserver.observe(contentEl)
+    }
     html.find(".filters .action a")
       .on("click.mouBrowser", this._onConfigureCollection.bind(this));
     html.find(".filters .folders a")
@@ -866,6 +882,30 @@ export default class MouBrowser extends MouApplication {
     }
   }
 
+  /**
+   * Loads pages one after another as long as `.content` doesn't overflow its
+   * own box yet (see #46). Without this, a window/container tall enough to
+   * display every already-loaded asset never fires a `scroll` event, so
+   * `_onScroll()` - the only other trigger for `loadMoreAssets()` - never runs
+   * and additional pages become unreachable. Called after every render
+   * (covers the initial load and filter changes) and on every content resize
+   * (covers the user enlarging the app window after assets were loaded).
+   */
+  async _fillVisibleContent(): Promise<void> {
+    if(this.ignoreScroll || this.page < 0 || !this.html) return
+    const contentEl = this.html.find(".content").get(0)
+    if(!contentEl || contentEl.scrollHeight > contentEl.clientHeight) return
+
+    this.ignoreScroll = true
+    await this.loadMoreAssets()
+    this.ignoreScroll = false
+
+    // the page we just appended may still not be enough to fill the box
+    // (very large window, or few/no results) - keep going until it is, or
+    // loadMoreAssets() sets this.page = -1 (no more results)
+    await this._fillVisibleContent()
+  }
+
   /** Load more assets when reaching the end of the page */
   async _onScroll(event: Event) {
     if(this.ignoreScroll || this.page < 0) return;
@@ -874,7 +914,10 @@ export default class MouBrowser extends MouApplication {
       const scrollHeight = target.prop("scrollHeight")
       const scrollTop = target.scrollTop()
       const clientHeight = target.innerHeight()
-      if(scrollHeight && scrollTop && clientHeight && (scrollTop + clientHeight >= scrollHeight - 20)) {
+      // scrollTop can legitimately be 0 (e.g. content overflows by only a few
+      // pixels) - checked against undefined rather than truthiness, which
+      // used to skip loading more in that case
+      if(scrollHeight && scrollTop !== undefined && clientHeight && (scrollTop + clientHeight >= scrollHeight - 20)) {
         this.ignoreScroll = true 
         await this.loadMoreAssets()
         this.ignoreScroll = false
@@ -1172,6 +1215,7 @@ export default class MouBrowser extends MouApplication {
   }
 
   async close(options?: AnyDict): Promise<void> {
+    this.contentResizeObserver?.disconnect()
     this._stopLoading()
     this.fastLoad = true
     await this.storePosition()
