@@ -167,14 +167,23 @@ export default class MouCollectionCloudOnline extends MouCollectionCloudBase imp
     filtersDuplicate["facets"] = { types: false, packs: false, folders: false }
 
     // enable/disable facets based on cache
-    if((this.cache.curScope == undefined || this.cache.curScope != this.mode) || (!this.cache.currentSearchTerms == undefined || this.cache.currentSearchTerms != filters.searchTerms)) {
+    //
+    // `hadPreviousSearch` is false only on the very first call after a page
+    // reload (this.cache starts empty then) - scope/terms can't have
+    // "changed" yet at that point, there's nothing prior to compare against.
+    // The facet-fetching decision below is unchanged from before (still
+    // true on that very first call, same as when curScope was simply
+    // undefined); what changes is that the folder-reset further down no
+    // longer treats "first call ever" the same as "scope/terms changed"
+    // (see the comment there) - see #15 follow-up.
+    const hadPreviousSearch = this.cache.curScope !== undefined
+    const scopeOrTermsChanged = hadPreviousSearch &&
+      (this.cache.curScope != this.mode || this.cache.currentSearchTerms != filters.searchTerms)
+
+    if(!hadPreviousSearch || scopeOrTermsChanged) {
       filtersDuplicate["facets"]["types"] = true
       filtersDuplicate["facets"]["creators"] = true
       filtersDuplicate["facets"]["packs"] = true
-      // reset folders if search terms changed
-      this.cache.curFolders = undefined
-      filters.folder = undefined
-
     }
     else if(!this.cache.curType == undefined || this.cache.curType != filters.type) {
       filtersDuplicate["facets"]["types"] = true
@@ -183,6 +192,17 @@ export default class MouCollectionCloudOnline extends MouCollectionCloudBase imp
     }
     else if(!this.cache.curCreators == undefined || this.cache.curCreators != filters.creator) {
       filtersDuplicate["facets"]["packs"] = true
+    }
+
+    // the folder filter is scoped to the previous search context: drop it
+    // now that context actually changed - but not on the very first search
+    // ever (hadPreviousSearch == false), which would otherwise wipe out a
+    // folder filter that was just restored from persisted settings right
+    // after a page reload (this used to happen for cloud collections only;
+    // the Local collection has no such cache)
+    if(scopeOrTermsChanged) {
+      this.cache.curFolders = undefined
+      filters.folder = undefined
     }
     // retrieve folders if creator and pack are selected
     if(filters.creator && filters.creator.length > 0 && page == 0) {

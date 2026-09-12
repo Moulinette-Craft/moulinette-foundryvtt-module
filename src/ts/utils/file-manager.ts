@@ -7,6 +7,14 @@ declare var ForgeAPI: any;
 declare var ForgeVTT: any;
 declare var ForgeVTT_FilePicker: any;
 
+/** A node in the folder hierarchy built by MouFileManager.buildFolderTree() */
+export interface MouFolderNode {
+  id: string                 // full folder path, used to filter assets (see MouCollectionFilters.folder)
+  name: string                // this node's own path segment (not the full path)
+  children: MouFolderNode[]
+  hasAssets: boolean          // true if this exact folder directly contains assets (as opposed to only subfolders)
+}
+
 export default class MouFileManager {
 
   static APP_NAME = "MouFileManager"
@@ -407,6 +415,55 @@ export default class MouFileManager {
     // only keep path up to folder (don't split path)
     const idx = common.lastIndexOf("/")
     return idx > 0 ? common.substring(0, idx) : ""
+  }
+
+  /**
+   * Builds a folder hierarchy (tree) out of a flat list of "leaf" folder paths
+   * (each one a folder that directly contains at least one asset, as returned
+   * by MouCollection#getFolders). Intermediate folders that only contain
+   * subfolders (no assets of their own) are synthesized so the whole chain
+   * down to each leaf can be rendered/expanded, e.g. given:
+   *   ["Dungeons/Level1", "Dungeons/Level2", "Forest/Day"]
+   * (with `common` = "" ), this returns two root nodes, "Dungeons" (itself
+   * without assets, with 2 children) and "Forest" (1 child).
+   *
+   * `common` is the shared base returned by findLongestCommonBase(): it's
+   * stripped before splitting into segments so that a base every leaf shares
+   * doesn't produce a single redundant wrapper root, while `id` on every node
+   * (including synthesized ones) still holds the real, full folder path -
+   * unaffected by this stripping - since that's what's used to filter assets.
+   */
+  static buildFolderTree(folders: string[], common: string): MouFolderNode[] {
+    const roots: MouFolderNode[] = []
+    const byId = new Map<string, MouFolderNode>()
+
+    for(const folder of folders) {
+      const relative = common.length > 0 ? folder.substring(common.length + 1) : folder
+      const segments = relative.split("/").filter(s => s.length > 0)
+      let path = common
+      let siblings = roots
+      for(const segment of segments) {
+        path = path.length > 0 ? `${path}/${segment}` : segment
+        let node = byId.get(path)
+        if(!node) {
+          node = { id: path, name: segment, children: [], hasAssets: false }
+          byId.set(path, node)
+          siblings.push(node)
+        }
+        siblings = node.children
+      }
+      // `path` now equals `folder`: mark it as an actual leaf with assets,
+      // as opposed to a synthesized folder that only groups subfolders
+      const leaf = byId.get(path)
+      if(leaf) leaf.hasAssets = true
+    }
+
+    const sortRecursive = (nodes: MouFolderNode[]) => {
+      nodes.sort((a, b) => a.name.localeCompare(b.name))
+      nodes.forEach(n => sortRecursive(n.children))
+    }
+    sortRecursive(roots)
+    return roots
   }
 
   /**

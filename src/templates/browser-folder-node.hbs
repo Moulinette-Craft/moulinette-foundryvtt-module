@@ -1,0 +1,13 @@
+<li class="{{#if selected}}selected{{/if}}">
+  <div class="folder-row">
+    {{#if hasChildren}}
+    <a class="folder-toggle" data-path="{{id}}"><i class="fa-solid fa-caret-{{#if expanded}}down{{else}}right{{/if}}"></i></a>
+    {{else}}
+    <i class="folder-toggle-spacer"></i>
+    {{/if}}
+    <a class="folder-select" data-path="{{id}}"><i class="fa-solid fa-folder{{#if selected}}-open{{/if}}"></i>&nbsp;{{name}}</a>
+  </div>
+  {{#if hasChildren}}
+  <ol class="{{#unless expanded}}collapsed{{/unless}}">{{{childrenHTML}}}</ol>
+  {{/if}}
+</li>

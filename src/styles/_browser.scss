@@ -297,9 +297,39 @@
           ol {
             margin: 0px;
             padding: 5px;
+
+            // nested lists (subfolders): appear below their parent (not
+            // beside it, overriding the generic flex `li` rule above) with
+            // a slight indent per depth level, rather than growing sideways
+            ol {
+              padding: 0 0 0 14px;
+            }
           }
 
-          .selected {
+          li {
+            display: block;
+            white-space: nowrap;
+          }
+
+          .folder-row {
+            display: flex;
+            align-items: center;
+          }
+
+          .folder-toggle, .folder-toggle-spacer {
+            display: inline-block;
+            width: 14px;
+            text-align: center;
+          }
+
+          .folder-toggle {
+            cursor: pointer;
+          }
+
+          // scoped to `> .folder-row` (not the plain `.selected` descendant
+          // selector) so a selected+expanded folder's own row is highlighted
+          // without every folder inside it inheriting the same styling
+          .selected > .folder-row {
             font-size: 15px;
             font-weight: bold;
             color: var(--color-text-hyperlink)

@@ -60,13 +60,9 @@
     </div>
     {{/if}}
   </div>
-  {{#if folders}}
+  {{#if foldersHTML}}
   <div class="folders">
-    <ol>
-    {{#each folders as |f|}}
-    <li {{#if (eq ../values.folder f.id)}}class="selected"{{/if}}><i class="fa-solid fa-folder{{#if (eq ../values.folder f.id)}}-open{{/if}}"></i>&nbsp;<a data-path="{{f.id}}">{{f.name}}</a></li>
-    {{/each}}
-    </ol>
+    <ol>{{{foldersHTML}}}</ol>
   </div>
   {{/if}}
 </div>

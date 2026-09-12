@@ -1,7 +1,7 @@
 import MouConfig, { MODULE_ID, SETTINGS_ADVANCED, SETTINGS_HIDDEN, SETTINGS_PREVS, SETTINGS_TOGGLES } from "../constants";
 import { AnyDict } from "../types";
 import MouCompatUtils from "../utils/compat-utils";
-import MouFileManager from "../utils/file-manager";
+import MouFileManager, { MouFolderNode } from "../utils/file-manager";
 import MouMediaUtils from "../utils/media-utils";
 import MouApplication from "./application";
 import MouBrowserFiltersSources from "./browser-filters-sources";
@@ -30,6 +30,10 @@ export default class MouBrowser extends MouApplication {
   private currentAssetsCount: number = 0;
   private currentAssets = [] as MouCollectionAsset[];
   private currentFoldersScroll = { top: 0, left: 0 }
+  // ids (full folder paths) of currently expanded nodes in the folders tree.
+  // Starts empty (everything collapsed); generateFiltersHTML() always adds
+  // back the ancestors of the selected folder so it stays visible/expanded
+  private expandedFolders = new Set<string>()
   
   private pickerType?: MouCollectionAssetTypeEnum; // picker mode : no filter and only action is to download and return the asset path
   private pickerCallback?: (path: string) => void;
@@ -190,6 +194,7 @@ export default class MouBrowser extends MouApplication {
       this.filters.creator = ""
       this.filters.pack = ""
       this.filters.folder = undefined
+      this.expandedFolders.clear()
     }
 
     let results : MouCollectionSearchResults = { assets: [], types: [], creators: [], packs: [] }
@@ -221,11 +226,24 @@ export default class MouBrowser extends MouApplication {
     let packs = (foundry.utils as AnyDict).duplicate(results.packs)
     const folders = await this.collection.getFolders(this.filters);
 
-    // improve folders by removing common path
+    // build the folders tree (#15), stripping the base path every folder
+    // shares so a redundant single wrapper root isn't shown
     const common = MouFileManager.findLongestCommonBase(folders)
-    const foldersImproved = folders.map(f => {
-      return { id: f, name: common.length > 0 ? f.substring(common.length) : f }
-    })
+    const folderTree = MouFileManager.buildFolderTree(folders, common)
+    // the selected folder (and its ancestors, so it's actually reachable/
+    // visible in the tree) must always be expanded; every other node keeps
+    // whatever expand state the user left it in (starts fully collapsed)
+    if(this.filters.folder) {
+      this._expandFolderAndAncestors(this.filters.folder)
+    }
+    // a single root folder is just a no-op wrapper: expand it by default so
+    // its subfolders are visible right away instead of requiring a click
+    if(folderTree.length == 1) {
+      this.expandedFolders.add(folderTree[0].id)
+    }
+    const foldersHTML = (await Promise.all(
+      folderTree.map(node => this._renderFolderNode(node))
+    )).join("")
 
     // sort and filter packs
     if(packs) {
@@ -291,7 +309,7 @@ export default class MouBrowser extends MouApplication {
       values: this.filters,
       creators,
       packs,
-      folders : foldersImproved,
+      foldersHTML,
       types1,
       types2,
       showPacksFilter: (creators && creators.length > 0) || (packs && packs.length > 0),
@@ -397,8 +415,10 @@ export default class MouBrowser extends MouApplication {
     }
     html.find(".filters .action a")
       .on("click.mouBrowser", this._onConfigureCollection.bind(this));
-    html.find(".filters .folders a")
+    html.find(".filters .folders a.folder-select")
       .on("click.mouBrowser", this._onChooseFolder.bind(this));
+    html.find(".filters .folders a.folder-toggle")
+      .on("click.mouBrowser", this._onToggleFolder.bind(this));
     html.find(".filters .folders").scrollTop(this.currentFoldersScroll.top);
     html.find(".filters .folders").scrollLeft(this.currentFoldersScroll.left);
 
@@ -769,6 +789,7 @@ export default class MouBrowser extends MouApplication {
     event.preventDefault();
     if(event.currentTarget) {
       this.currentFoldersScroll = { top: 0, left: 0 }
+      this.expandedFolders.clear()
       this.filters.folder = ""
       const combo = $(event.currentTarget)
       if(combo.attr('id') == "creator-select") {
@@ -801,6 +822,7 @@ export default class MouBrowser extends MouApplication {
     if(event.button == 2 && event.currentTarget) {
       event.preventDefault();
       this.currentFoldersScroll = { top: 0, left: 0 }
+      this.expandedFolders.clear()
       this.filters.folder = ""
       const combo = $(event.currentTarget)
       if(combo.attr('id') == "creator-select") {
@@ -866,6 +888,7 @@ export default class MouBrowser extends MouApplication {
       this.filters.creator = ""
       this.filters.pack = ""
       this.filters.folder = undefined
+      this.expandedFolders.clear()
       this.filters_prefs!.focus = "collection#" + selCollection
       this.render()
     }
@@ -877,6 +900,7 @@ export default class MouBrowser extends MouApplication {
     if(selType && this.filters.type != selType) {
       this.filters.type = selType as MouCollectionAssetTypeEnum
       this.filters.folder = undefined
+      this.expandedFolders.clear()
       this.filters_prefs!.focus = "type#" + selType
       this.render()
     }
@@ -994,6 +1018,7 @@ export default class MouBrowser extends MouApplication {
           }
           this.filters.pack = selAsset.pack_id ? "" + selAsset.pack_id : ""
           this.filters.folder = ""
+          this.expandedFolders.clear()
           // drop the search terms so the whole pack is shown, not just what matched the search
           this.filters.searchTerms = ""
           this.render()
@@ -1055,6 +1080,7 @@ export default class MouBrowser extends MouApplication {
     this.filters.type = MouCollectionAssetTypeEnum.Map,
     this.filters.folder = ""
     this.currentFoldersScroll = { top: 0, left: 0 }
+    this.expandedFolders.clear()
     this.render()
   }
 
@@ -1187,11 +1213,70 @@ export default class MouBrowser extends MouApplication {
       const selected = $(event.currentTarget).data("path")
       this.filters.folder = this.filters.folder == selected ? "" : selected
       this.currentFoldersScroll = {
-        top: $(event.currentTarget).closest(".folders").scrollTop() || 0, 
+        top: $(event.currentTarget).closest(".folders").scrollTop() || 0,
         left: $(event.currentTarget).closest(".folders").scrollLeft() || 0
       }
       this.render()
     }
+  }
+
+  /**
+   * Expand/collapse a single folder node in the tree, independently of
+   * selecting it (#15). This must NOT call this.render(): _prepareContext()
+   * re-runs a full asset search on every render (needed when an actual
+   * filter changes), which would otherwise fire on every expand/collapse.
+   * Like _onClickFilterSection() (collapsing the "Collection"/"Asset Type"/
+   * "Packs" sections), this only flips a `collapsed` class - the children's
+   * markup is already in the DOM (see _renderFolderNode()), just hidden.
+   */
+  _onToggleFolder(event: Event): void {
+    event.preventDefault()
+    event.stopPropagation();
+    if(event.currentTarget) {
+      const toggle = $(event.currentTarget)
+      const path = toggle.data("path")
+      const childList = toggle.closest("li").children("ol")
+      const nowExpanded = childList.toggleClass("collapsed").not(".collapsed").length > 0
+      if(nowExpanded) {
+        this.expandedFolders.add(path)
+      } else {
+        this.expandedFolders.delete(path)
+      }
+      toggle.find("i").attr("class", `fa-solid fa-caret-${nowExpanded ? "down" : "right"}`)
+    }
+  }
+
+  /** Marks `path` and all its ancestors ("a/b/c" -> "a", "a/b", "a/b/c") as expanded */
+  _expandFolderAndAncestors(path: string): void {
+    const segments = path.split("/")
+    let current = ""
+    for(const segment of segments) {
+      current = current.length > 0 ? `${current}/${segment}` : segment
+      this.expandedFolders.add(current)
+    }
+  }
+
+  /**
+   * Recursively renders one folder node for the folders tree (#15).
+   * Children are always rendered into the markup (just hidden via a
+   * `collapsed` class when not expanded), so _onToggleFolder() can show/hide
+   * them with a plain DOM toggle instead of triggering another render() -
+   * see its comment for why that matters.
+   */
+  async _renderFolderNode(node: MouFolderNode): Promise<string> {
+    const expanded = this.expandedFolders.has(node.id)
+    const childrenHTML = node.children.length > 0
+      ? (await Promise.all(node.children.map(child => this._renderFolderNode(child)))).join("")
+      : ""
+    // @ts-ignore
+    return await MouCompatUtils.renderTemplate(`modules/${MODULE_ID}/templates/browser-folder-node.hbs`, {
+      id: node.id,
+      name: node.name,
+      selected: this.filters.folder == node.id,
+      hasChildren: node.children.length > 0,
+      expanded,
+      childrenHTML
+    })
   }
 
   _callbackRefresh(): void {
