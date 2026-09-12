@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [14.1.0] - 2026-09-12
 ### Added
 - Cloud assets you already have access to now offer a "Browse this pack" action (replacing the "Support Creator" link, still shown on previews) that filters the browser by the asset's creator and pack (#33)
 - French, German and Spanish translations
