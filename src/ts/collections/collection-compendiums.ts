@@ -1,6 +1,6 @@
 import MouApplication from "../apps/application";
 import MouBrowser from "../apps/browser";
-import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults } from "../apps/collection";
+import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults, MouCollectionUtils } from "../apps/collection";
 import MouLocalClient from "../clients/moulinette-local";
 import { AnyDict } from "../types";
 import MouFoundryUtils from "../utils/foundry-utils";
@@ -244,7 +244,7 @@ export default class MouCollectionCompendiums implements MouCollection {
       this.filteredAssets = this.compendiums.assets.filter((a: AnyDict) => {
         // apply filters
         for(const term of searchTerms) {
-          if(a.name.toLowerCase().indexOf(term.toLowerCase()) < 0) return false
+          if(!MouCollectionUtils.matchesSearchTerm(a.name, term, filters.wholeWord)) return false
         }
         return packIdx.includes(a.pack)
       })

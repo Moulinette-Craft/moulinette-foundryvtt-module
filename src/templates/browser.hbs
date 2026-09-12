@@ -9,7 +9,9 @@
     </div>
     <button class="search"><i class="fa-regular fa-magnifying-glass"></i> {{localize "MOU.search"}}</button>
     <div class="options">
-      <i class="fa-solid fa-lightbulb{{#unless toggleHint}}-slash{{/unless}}" data-id="hint" 
+      <i class="fa-solid fa-quote-right{{#if wholeWord}} active{{/if}}" data-id="wholeword"
+        title="{{#if wholeWord}}{{localize "MOU.toggle_whole_word_enabled"}}{{/if}}{{#unless wholeWord}}{{localize "MOU.toggle_whole_word_disabled"}}{{/unless}}"></i>
+      <i class="fa-solid fa-lightbulb{{#unless toggleHint}}-slash{{/unless}}" data-id="hint"
         title="{{#if toggleHint}}{{localize "MOU.toggle_hints_enabled"}}{{/if}}{{#unless toggleHint}}{{localize "MOU.toggle_hints_disabled"}}{{/unless}}"></i>
     </div>
   </header>

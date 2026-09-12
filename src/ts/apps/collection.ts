@@ -76,6 +76,7 @@ export interface MouCollectionFilters {
   pack?: string,
   type?: number,
   searchTerms?: string,
+  wholeWord?: boolean,
   folder?: string
 }
 
@@ -179,5 +180,24 @@ export class MouCollectionUtils {
 
   static findType(key: string): MouCollectionAssetTypeEnum | null {
     return MouCollectionAssetTypeEnum[key as keyof typeof MouCollectionAssetTypeEnum];
+  }
+
+  /**
+   * Checks whether `term` is found in `haystack`.
+   *
+   * Used by collections that filter search results locally (rather than delegating to
+   * the Moulinette Cloud API, which applies the same logic server-side).
+   *
+   * @param wholeWord - When true, `term` must match a whole word in `haystack` (surrounded
+   * by the start/end of the string or a non-alphanumeric character) rather than any substring.
+   */
+  static matchesSearchTerm(haystack: string, term: string, wholeWord?: boolean): boolean {
+    const lcHaystack = haystack.toLocaleLowerCase()
+    const lcTerm = term.toLocaleLowerCase()
+    if(!wholeWord) {
+      return lcHaystack.indexOf(lcTerm) >= 0
+    }
+    const escapedTerm = lcTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return new RegExp(`(^|[^a-z0-9])${escapedTerm}([^a-z0-9]|$)`, "i").test(lcHaystack)
   }
 }

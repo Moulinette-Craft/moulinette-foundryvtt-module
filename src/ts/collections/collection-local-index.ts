@@ -1,5 +1,5 @@
 import MouBrowser from "../apps/browser";
-import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults } from "../apps/collection";
+import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults, MouCollectionUtils } from "../apps/collection";
 import MouPreview from "../apps/preview";
 import MouLocalClient from "../clients/moulinette-local";
 import MouConfig from "../constants";
@@ -231,8 +231,8 @@ export default class MouCollectionLocal implements MouCollection {
           if(filterFolder && !a.url.startsWith(filterFolder)) return false
           // filter by search
           if(filters.searchTerms) {
-            for(const term of filters.searchTerms.toLocaleLowerCase().split(" ")) {
-              if(a.url.toLocaleLowerCase().indexOf(term) < 0) {
+            for(const term of filters.searchTerms.split(" ")) {
+              if(!MouCollectionUtils.matchesSearchTerm(a.url, term, filters.wholeWord)) {
                 return false
               }
             }

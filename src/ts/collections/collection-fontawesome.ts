@@ -1,5 +1,5 @@
 import MouBrowser from "../apps/browser";
-import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults } from "../apps/collection";
+import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionDragData, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults, MouCollectionUtils } from "../apps/collection";
 import { MODULE_ID } from "../constants";
 import { AnyDict } from "../types";
 import MouMediaUtils from "../utils/media-utils";
@@ -165,8 +165,8 @@ export default class MouCollectionFontAwesome implements MouCollection {
       for(const icon of this.iconList[family]) {
         if(filters.searchTerms) {
           let found = true
-          for(const term of filters.searchTerms.toLocaleLowerCase().split(" ")) {
-            if(icon.id.toLocaleLowerCase().indexOf(term) < 0) {
+          for(const term of filters.searchTerms.split(" ")) {
+            if(!MouCollectionUtils.matchesSearchTerm(icon.id, term, filters.wholeWord)) {
               found = false; break;
             }
           }

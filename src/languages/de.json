@@ -243,6 +243,8 @@
   "MOU.thanks_supporting": "Danke, dass du Moulinette unterstützt!",
   "MOU.toggle_hints_disabled": "Hinweise sind deaktiviert. Zum Aktivieren klicken.",
   "MOU.toggle_hints_enabled": "Hinweise sind aktiviert (werden beim Überfahren einer Aktion angezeigt). Zum Deaktivieren klicken.",
+  "MOU.toggle_whole_word_disabled": "Die Suche nach ganzen Wörtern ist deaktiviert. Zum Aktivieren klicken.",
+  "MOU.toggle_whole_word_enabled": "Die Suche nach ganzen Wörtern ist aktiviert (findet nur vollständige Wörter). Zum Deaktivieren klicken.",
   "MOU.track": "Titel",
   "MOU.tracks": "Titel",
   "MOU.transparent": "Transparent",

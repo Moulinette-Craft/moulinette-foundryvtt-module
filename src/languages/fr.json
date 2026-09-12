@@ -243,6 +243,8 @@
   "MOU.thanks_supporting": "Merci de soutenir Moulinette !",
   "MOU.toggle_hints_disabled": "Les infobulles sont désactivées. Cliquez pour les activer.",
   "MOU.toggle_hints_enabled": "Les infobulles sont activées (affichées au survol d'une action). Cliquez pour les désactiver.",
+  "MOU.toggle_whole_word_disabled": "La recherche par mot entier est désactivée. Cliquez pour l'activer.",
+  "MOU.toggle_whole_word_enabled": "La recherche par mot entier est activée (ne correspond qu'à des mots complets). Cliquez pour la désactiver.",
   "MOU.track": "piste",
   "MOU.tracks": "pistes",
   "MOU.transparent": "Transparent",

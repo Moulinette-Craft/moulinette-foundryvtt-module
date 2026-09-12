@@ -243,6 +243,8 @@
   "MOU.thanks_supporting": "Thanks for supporting Moulinette!",
   "MOU.toggle_hints_disabled": "Hints are disabled. Click to enable.",
   "MOU.toggle_hints_enabled": "Hints are enabled (displayed when hovering over an action). Click to disable.",
+  "MOU.toggle_whole_word_disabled": "Whole word search is disabled. Click to enable.",
+  "MOU.toggle_whole_word_enabled": "Whole word search is enabled (only matches full words). Click to disable.",
   "MOU.track": "track",
   "MOU.tracks": "tracks",
   "MOU.transparent": "Transparent",

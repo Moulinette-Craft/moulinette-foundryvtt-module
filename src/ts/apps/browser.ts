@@ -48,6 +48,7 @@ export default class MouBrowser extends MouApplication {
     creator: "",
     pack: "",
     searchTerms: "",
+    wholeWord: false,
     folder: ""
   }
 
@@ -151,6 +152,7 @@ export default class MouBrowser extends MouApplication {
       pickerMode: this.pickerType != undefined && this.pickerType != null,
       user: MouApplication.getModule().cache.user,
       searchTerms: this.filters.searchTerms,
+      wholeWord: this.filters.wholeWord ?? false,
       filtersVisible: this.filters_prefs!.visible,
       mouFilters: filtersHTML,
       mouSettings: settingsHTML,
@@ -1332,6 +1334,13 @@ export default class MouBrowser extends MouApplication {
     event.stopPropagation();
     if(event.currentTarget) {
       const id = $(event.currentTarget).data("id")
+      // whole word affects the current search itself, so it lives in the filters (like
+      // searchTerms) rather than in the persisted display-only SETTINGS_TOGGLES below.
+      if(id == "wholeword") {
+        this.filters.wholeWord = !this.filters.wholeWord
+        this.render()
+        return
+      }
       if(id && ["hint"].includes(id)) {
         const toggles = MouApplication.getSettings(SETTINGS_TOGGLES) as AnyDict
         if(id in toggles) {

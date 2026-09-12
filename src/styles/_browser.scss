@@ -94,11 +94,15 @@
     .options {
       display: flex;
       justify-content: center;
-      width: 30px;
+      column-gap: 12px;
       margin-left: 15px;
-      i { 
+      i {
         font-size: 18px;
-        cursor: pointer; 
+        cursor: pointer;
+
+        &.active {
+          text-shadow: 0 0 8px var(--color-shadow-primary);
+        }
       }
     }
   }

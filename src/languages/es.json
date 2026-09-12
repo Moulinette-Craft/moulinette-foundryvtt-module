@@ -243,6 +243,8 @@
   "MOU.thanks_supporting": "¡Gracias por apoyar a Moulinette!",
   "MOU.toggle_hints_disabled": "Los consejos están desactivados. Haz clic para activarlos.",
   "MOU.toggle_hints_enabled": "Los consejos están activados (se muestran al pasar el cursor sobre una acción). Haz clic para desactivarlos.",
+  "MOU.toggle_whole_word_disabled": "La búsqueda de palabra completa está desactivada. Haz clic para activarla.",
+  "MOU.toggle_whole_word_enabled": "La búsqueda de palabra completa está activada (solo coincide con palabras completas). Haz clic para desactivarla.",
   "MOU.track": "pista",
   "MOU.tracks": "pistas",
   "MOU.transparent": "Transparente",

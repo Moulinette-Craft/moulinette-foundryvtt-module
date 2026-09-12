@@ -3,7 +3,7 @@ import MouCloudClient from "../clients/moulinette-cloud";
 import MouFileManager from "../utils/file-manager";
 import MouMediaUtils from "../utils/media-utils";
 
-import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults } from "../apps/collection";
+import { MouCollection, MouCollectionAction, MouCollectionActionHint, MouCollectionAsset, MouCollectionAssetMeta, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults, MouCollectionUtils } from "../apps/collection";
 import MouConfig, { SETTINGS_SESSION_ID } from "../constants";
 import { AnyDict } from "../types";
 import MouFoundryUtils from "../utils/foundry-utils";
@@ -157,7 +157,7 @@ export default class MouCollectionCloudPrivate implements MouCollection {
       if(filters.pack && filters.pack != "" && asset.pack_id != filters.pack) return false
       if(filters.searchTerms && filters.searchTerms.length > 0) {
         for(const term of filters.searchTerms.split(" ")) {
-          if(!asset.name.toLowerCase().includes(term.toLowerCase())) return false
+          if(!MouCollectionUtils.matchesSearchTerm(asset.name, term, filters.wholeWord)) return false
         }
       }
       return true

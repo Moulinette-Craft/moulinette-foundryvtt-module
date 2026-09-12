@@ -1,7 +1,7 @@
 import MouApplication from "../apps/application";
 import MouCloudClient from "../clients/moulinette-cloud";
 
-import { MouCollection, MouCollectionAsset, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults } from "../apps/collection";
+import { MouCollection, MouCollectionAsset, MouCollectionAssetType, MouCollectionAssetTypeEnum, MouCollectionCreator, MouCollectionFilters, MouCollectionPack, MouCollectionSearchResults, MouCollectionUtils } from "../apps/collection";
 import MouBrowser from "../apps/browser";
 import MouCollectionCloudBase, { CloudMode, MouCollectionCloudAsset } from "./collection-cloud-base";
 import MouMediaUtils from "../utils/media-utils";
@@ -84,7 +84,7 @@ export default class MouCollectionCloudCached extends MouCollectionCloudBase imp
       if(filters.folder && !asset.url.startsWith(filters.folder)) return false
       if(filters.searchTerms && filters.searchTerms.length > 0) {
         for(const term of filters.searchTerms.split(" ")) {
-          if(!asset.name.toLowerCase().includes(term.toLowerCase())) return false
+          if(!MouCollectionUtils.matchesSearchTerm(asset.name, term, filters.wholeWord)) return false
         }
       }
       return true
