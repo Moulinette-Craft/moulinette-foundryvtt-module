@@ -1,4 +1,4 @@
-export default class MouLayer extends CanvasLayer {
+export default class MouLayer extends foundry.canvas.layers.CanvasLayer {
 
   override name = "MouLayer";
 

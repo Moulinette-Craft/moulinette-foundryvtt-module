@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Dropping an image as a token failing with `getSnappedPosition is not a function` on FoundryVTT V13/V14
+- Console warnings about the deprecated global `CanvasLayer` and `KeyboardManager` namespaces (#54)
 
 ## [14.0.1] - 2026-09-07
 ### Changed

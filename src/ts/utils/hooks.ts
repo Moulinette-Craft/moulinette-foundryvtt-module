@@ -195,7 +195,7 @@ export default class MouHooks {
     (game as Game).keybindings!.register(MODULE_ID, 'TOGGLE_OPEN', {
       name: "MOU.quick_search",
       editable: [
-        { key: "KeyM", modifiers: [KeyboardManager.MODIFIER_KEYS.CONTROL] },
+        { key: "KeyM", modifiers: [foundry.helpers.interaction.KeyboardManager.MODIFIER_KEYS.CONTROL] },
       ],
       onDown: () => {
         // players only get the quick search when the GM enabled Moulinette for players
