@@ -492,11 +492,12 @@ export default class MouFoundryUtils {
     
     // Adjust token position
     // @ts-ignore
-    const hw = canvas.grid.w/2;
+    const hw = canvas.grid.sizeX/2;
     // @ts-ignore
-    const hh = canvas.grid.h/2;
+    const hh = canvas.grid.sizeY/2;
     // @ts-ignore
-    td.updateSource(canvas.grid.getSnappedPosition(td.x - (td.width*hw), td.y - (td.height*hh)));
+    const snapped = canvas.grid.getSnappedPoint({x: td.x - (td.width*hw), y: td.y - (td.height*hh)}, {mode: CONST.GRID_SNAPPING_MODES.VERTEX})
+    td.updateSource(snapped);
 
     // @ts-ignore
     if ( !canvas.dimensions.rect.contains(td.x, td.y) ) return false;

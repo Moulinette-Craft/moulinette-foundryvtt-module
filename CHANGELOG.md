@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Cloud assets you already have access to now offer a "Browse this pack" action (replacing the "Support Creator" link, still shown on previews) that filters the browser by the asset's creator and pack (#33)
+- French, German and Spanish translations
+
+### Fixed
+- Dropping an image as a token failing with `getSnappedPosition is not a function` on FoundryVTT V13/V14
 
 ## [14.0.1] - 2026-09-07
 ### Changed
