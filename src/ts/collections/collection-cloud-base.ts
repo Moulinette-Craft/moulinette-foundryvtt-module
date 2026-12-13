@@ -68,7 +68,7 @@ export class MouCollectionCloudAsset implements MouCollectionAsset {
     }
     const basePath = MouMediaUtils.getBasePath(data.filepath)
     this.url = data.filepath
-    this.previewUrl = `${MOU_STORAGE_PUB}${data.pack.creator_ref}/${data.pack.path}/${basePath}.${data.type == MouCollectionAssetTypeEnum.Audio ? "ogg" : "webp"}`
+    this.previewUrl = MouMediaUtils.encodeAssetURL(`${MOU_STORAGE_PUB}${data.pack.creator_ref}/${data.pack.path}/${basePath}.${data.type == MouCollectionAssetTypeEnum.Audio ? "ogg" : "webp"}`)
     this.background_color = [MouCollectionAssetTypeEnum.Scene, MouCollectionAssetTypeEnum.Map, MouCollectionAssetTypeEnum.ScenePacker].includes(data.type) ? data.main_color : null
     this.creator = data.pack.creator
     this.creatorUrl = data.creator_url
@@ -88,14 +88,14 @@ export class MouCollectionCloudAsset implements MouCollectionAsset {
       this.icons.push({descr: (game as Game).i18n!.localize("MOU.pack_is_free"), icon: "fa-solid fa-gift"})
       this.cloud_type = CloudAssetType.FREE
       if(data.type != MouCollectionAssetTypeEnum.Audio) {
-        this.previewUrl = `${MOU_STORAGE}${data.pack.creator_ref}/${data.pack.path}/${data.thumb}`
+        this.previewUrl = MouMediaUtils.encodeAssetURL(`${MOU_STORAGE}${data.pack.creator_ref}/${data.pack.path}/${data.thumb}`)
       }
     } else if (data.perms < 0) {
       this.cloud_type = CloudAssetType.PREVIEW
     } else {
       this.cloud_type = CloudAssetType.AVAILABLE
       if(data.type != MouCollectionAssetTypeEnum.Audio) {
-        this.previewUrl = `${MOU_STORAGE}${data.pack.creator_ref}/${data.pack.path}/${data.thumb}`
+        this.previewUrl = MouMediaUtils.encodeAssetURL(`${MOU_STORAGE}${data.pack.creator_ref}/${data.pack.path}/${data.thumb}`)
       }
     }
     
@@ -402,7 +402,7 @@ export default class MouCollectionCloudBase {
         // replace all #DEPS#
         return {
           path: targetPathBaseURL,
-          message: entityString.replace(new RegExp("#DEP#", "g"), targetPathBaseURL + "/"),
+          message: MouMediaUtils.resolveDependencies(entityString, asset.deps, targetPathBaseURL),
           status: "success",
         }
       }
@@ -495,7 +495,7 @@ export default class MouCollectionCloudBase {
             // below the sample-preview duration threshold, there's no separate preview
             // clip to stream - play the full sound directly instead, straight from the
             // cloud storage URL (no local download, unlike "Import & play").
-            const audio_url = selAsset.flags.hasAudioPreview ? selAsset.previewUrl : `${asset.base_url}/${asset.file_url}`
+            const audio_url = selAsset.flags.hasAudioPreview ? selAsset.previewUrl : MouMediaUtils.encodeAssetURL(`${asset.base_url}/${asset.file_url}`)
             // assuming there is an audio preview and there is a audio#audiopreview element on the page
             const audio = $("#audiopreview")[0] as HTMLAudioElement
             // compare ignoring the query string: cloud storage URLs carry a signed token

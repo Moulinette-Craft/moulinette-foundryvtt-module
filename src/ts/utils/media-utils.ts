@@ -38,6 +38,46 @@ export default class MouMediaUtils {
   }
 
   /**
+   * Encodes the path of a remote asset URL, leaving its query string (signature) untouched.
+   * Required for paths with reserved characters: a raw "#" would be handled as the URL fragment.
+   * Paths that are already encoded are not encoded twice.
+   *
+   * @param url - The asset URL, with or without query string.
+   * @returns The URL with an encoded path.
+   */
+  static encodeAssetURL(url: string) {
+    const queryIdx = url.indexOf("?")
+    const path = queryIdx < 0 ? url : url.substring(0, queryIdx)
+    const query = queryIdx < 0 ? "" : url.substring(queryIdx)
+    return MouMediaUtils.encodeURL(MouMediaUtils.getCleanURI(path)) + query
+  }
+
+  /**
+   * Escapes "#" in a local path, which FoundryVTT would otherwise handle as the URL fragment.
+   * Other characters are left as they are (the browser encodes them).
+   */
+  static escapeHash(path: string) {
+    return path.replace(/#/g, "%23")
+  }
+
+  /**
+   * Replaces all #DEP# placeholders of an entity by the folder the dependencies were downloaded to.
+   *
+   * @param entity - The entity (JSON string).
+   * @param deps - The paths of the dependencies, with or without query string.
+   * @param targetPath - The folder of the dependencies (without trailing slash).
+   * @returns The entity (JSON string) with resolved paths.
+   */
+  static resolveDependencies(entity: string, deps: string[], targetPath: string) {
+    for(const dep of new Set(deps.map(d => d.split("?")[0]))) {
+      if(dep.includes("#")) {
+        entity = entity.split(`#DEP#${dep}`).join(`#DEP#${MouMediaUtils.escapeHash(dep)}`)
+      }
+    }
+    return entity.split("#DEP#").join(MouMediaUtils.escapeHash(targetPath) + "/")
+  }
+
+  /**
    * Removes the file extension from a given file path.
    *
    * @param filepath - The full path of the file.

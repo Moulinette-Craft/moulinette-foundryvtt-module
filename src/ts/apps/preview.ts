@@ -1,5 +1,6 @@
 import MouConfig, { MODULE_ID } from "../constants";
 import { AnyDict } from "../types";
+import MouMediaUtils from "../utils/media-utils";
 import MouApplication from "./application";
 
 /**
@@ -29,7 +30,7 @@ export default class MouPreview extends MouApplication {
 
   constructor(assetURL: string) {
     super();
-    this.assetURL = assetURL;
+    this.assetURL = MouMediaUtils.encodeAssetURL(assetURL);
     const ext = assetURL.split("?")[0].split('.').pop() || "";
     this.animated = MouConfig.MEDIA_VIDEOS.includes(ext);
   }

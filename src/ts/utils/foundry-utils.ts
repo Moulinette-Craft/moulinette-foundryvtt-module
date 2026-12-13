@@ -317,7 +317,7 @@ export default class MouFoundryUtils {
     }
     if(!playlist) return
     // get sound
-    let sound = playlist.sounds.find( (s: AnyDict) => s.path == MouMediaUtils.getCleanURI(path))
+    let sound = playlist.sounds.find( (s: AnyDict) => MouMediaUtils.getCleanURI(s.path) == MouMediaUtils.getCleanURI(path))
     if(!sound) {
       const name = soundName ? soundName : MouMediaUtils.prettyMediaName(path)
       const soundData = (await playlist.createEmbeddedDocuments("PlaylistSound", [{name: name, path: path, channel: channel, volume: volume}], {}))[0]

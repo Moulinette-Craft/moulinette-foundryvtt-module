@@ -189,7 +189,7 @@ export default class MouFileManager {
    * This function downloads a file and uploads it to FVTT server
    */
   static async downloadFileAsString(url: string): Promise<string> {
-    const res = await fetch(url)
+    const res = await fetch(MouMediaUtils.encodeAssetURL(url))
     if(res && res.status == 200) {
       return res.text()
     }
@@ -240,7 +240,7 @@ export default class MouFileManager {
       const filename  = filepath.substring(filepath.lastIndexOf("/")+1)  // Broken Tower_2.webm (from above example)
       const relFolder = filepath.substring(0, filepath.lastIndexOf("/")) // animated (from above example)
       const targetFolder = folder + (folder.endsWith("/") ? "" : "/") + relFolder
-      const url = packPath.length > 0 ? `${packPath}/${uri}` : uri
+      const url = MouMediaUtils.encodeAssetURL(packPath.length > 0 ? `${packPath}/${uri}` : uri)
 
       // check if file already downloaded
       await MouFileManager.createFolderRecursive(targetFolder)
@@ -249,7 +249,7 @@ export default class MouFileManager {
       const path = `${targetFolder}/${filename}`
       if(!force && files.includes(path)) {
         MouApplication.logInfo(MouFileManager.APP_NAME, `File ${path} already exists. Download skipped!`)
-        return { status: "success", path: path, message: "File already exists" };
+        return { status: "success", path: MouMediaUtils.escapeHash(path), message: "File already exists" };
       }
 
       let triesCount = 0
@@ -264,7 +264,7 @@ export default class MouFileManager {
             const blob = await res.blob()
             const uploadResult = await MouFileManager.uploadFile(new File([blob], filename, { type: blob.type, lastModified: new Date().getTime() }), filename, targetFolder, force)
             if(uploadResult && uploadResult.status == "success") {
-              uploadResult.path = decodeURI(uploadResult.path)
+              uploadResult.path = MouMediaUtils.escapeHash(decodeURI(uploadResult.path))
               return uploadResult
             }
             else {

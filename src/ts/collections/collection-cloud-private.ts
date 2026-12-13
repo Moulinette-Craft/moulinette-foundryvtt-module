@@ -62,13 +62,13 @@ class MouCollectionCloudPrivateAsset implements MouCollectionAsset {
         console.log("ERROR", ext)
         this.type = MouCollectionAssetTypeEnum.Undefined
       }  
-      this.previewUrl = `${pack.path}/${MouMediaUtils.getBasePath(assetPath) + "_thumb.webp"}?${pack.sas}`
+      this.previewUrl = MouMediaUtils.encodeAssetURL(`${pack.path}/${MouMediaUtils.getBasePath(assetPath) + "_thumb.webp"}?${pack.sas}`)
       this.name = MouMediaUtils.prettyMediaName(asset)
     }
     else {
       this.url = asset.path
       this.deps = asset.deps
-      this.previewUrl = `${pack.path}/${MouMediaUtils.getBasePath(asset.img) + "_thumb.webp"}?${pack.sas}`
+      this.previewUrl = MouMediaUtils.encodeAssetURL(`${pack.path}/${MouMediaUtils.getBasePath(asset.img) + "_thumb.webp"}?${pack.sas}`)
       this.name = MouMediaUtils.prettyMediaName((asset.name as string))
       if(asset.type == "scene") this.type = MouCollectionAssetTypeEnum.Scene
       else if(asset.type == "img") {
@@ -338,7 +338,7 @@ export default class MouCollectionCloudPrivate implements MouCollection {
         // replace all #DEPS#
         return {
           path: targetPath,
-          message: entityString.replace(new RegExp("#DEP#", "g"), targetPath + "/"),
+          message: MouMediaUtils.resolveDependencies(entityString, asset.deps!, targetPath),
           status: "success",
         }
       }
@@ -407,7 +407,7 @@ export default class MouCollectionCloudPrivate implements MouCollection {
       case CloudAssetAction.PREVIEW:
         switch(cAsset.type) {
           case MouCollectionAssetTypeEnum.Audio:
-            const audio_url = `${cAsset.baseUrl}/${cAsset.url}?${cAsset.sas}`
+            const audio_url = MouMediaUtils.encodeAssetURL(`${cAsset.baseUrl}/${cAsset.url}?${cAsset.sas}`)
             // assuming there is an audio preview and there is a audio#audiopreview element on the page
             const audio = $("#audiopreview")[0] as HTMLAudioElement
             if(MouMediaUtils.getCleanURI(audio.src) != MouMediaUtils.getCleanURI(audio_url)) {
